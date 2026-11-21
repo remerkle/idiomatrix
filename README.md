@@ -1,32 +1,36 @@
-# React + TypeScript + Vite
+# Idiomatrix
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Idiomatrix** is a Duolingo-inspired language-learning web app for practicing **Dutch, Spanish, English, and German** side by side.
 
-Currently, two official plugins are available:
+🔗 **Live app:** [idiomatrix.vercel.app](https://idiomatrix.vercel.app)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What it does
 
-## React Compiler
+Pick a language and work through a set of focused study tools, all backed by curated dictionaries with a live Wiktionary fallback for words that aren't in them yet:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Flashcards** — spaced-repetition vocabulary review
+- **Articles** — practice **de/het** (Dutch) and other languages' noun genders/articles, with a quiz mode
+- **Synonyms** & **Antonyms** — look up word relationships across all 4 languages
+- **Verbs** — a conjugation reference covering present, past, future, and present-perfect tense across all persons
+- **Prepositions** — fill-in-the-blank quizzes
+- **Pronominal Adverbs & Prepositions** *(Dutch only)* — drills on Dutch's `er`/`hier`/`daar`/`waar` + preposition constructions (e.g. *"Ik denk er vaak aan"*), with a translated guide sentence in any of the 4 languages
 
-## Expanding the Oxlint configuration
+Progress is tracked with **XP** and a **daily streak**, shown on a dashboard.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+A standout feature: the search bar on Articles, Synonyms, Antonyms, and Verbs is **cross-language** — type a word in *any* of the 4 languages and jump straight to its equivalent in whichever language you're currently studying.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Tech stack
+
+- [React 19](https://react.dev/) + TypeScript
+- [Vite](https://vite.dev/)
+- [Tailwind CSS v4](https://tailwindcss.com/)
+- [React Router v6](https://reactrouter.com/)
+
+## Running locally
+
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Other scripts: `npm run build`, `npm run lint`, `npm run preview`.
