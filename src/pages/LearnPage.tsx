@@ -12,11 +12,14 @@ const SECTIONS = [
 ];
 
 const PRONOMINAL_SECTION = { to: '/pronominal-adverbs', emoji: '🔗', title: 'Pronominal Adverbs', desc: 'er/hier/daar/waar + preposition' };
+const HEM_HEN_HUN_SECTION = { to: '/hem-hen-hun', emoji: '👥', title: 'Hem, Hen & Hun', desc: 'Object pronouns: singular vs. plural' };
 
 export function LearnPage() {
   const navigate = useNavigate();
   const { selectedLanguage } = useApp();
-  const sections = selectedLanguage.id === 'nl' ? [...SECTIONS, PRONOMINAL_SECTION] : SECTIONS;
+  const sections = selectedLanguage.id === 'nl'
+    ? [...SECTIONS, PRONOMINAL_SECTION, HEM_HEN_HUN_SECTION]
+    : SECTIONS;
 
   return (
     <div className="flex flex-col gap-6">

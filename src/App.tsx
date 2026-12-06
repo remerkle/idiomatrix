@@ -11,6 +11,7 @@ import { AntonymsPage } from './pages/AntonymsPage';
 import { VerbTensesPage } from './pages/VerbTensesPage';
 import { PrepositionsPage } from './pages/PrepositionsPage';
 import { PronominalAdverbsPage } from './pages/PronominalAdverbsPage';
+import { HemHenHunPage } from './pages/HemHenHunPage';
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
             <Route path="/verbs"      element={<VerbTensesPage />} />
             <Route path="/prepositions" element={<PrepositionsPage />} />
             <Route path="/pronominal-adverbs" element={<PronominalAdverbsPage />} />
+            <Route path="/hem-hen-hun" element={<HemHenHunPage />} />
           </Routes>
         </Layout>
       </AppProvider>

@@ -43,6 +43,7 @@ export function Header() {
               { to: '/verbs',     label: 'Verbs' },
               { to: '/prepositions', label: 'Prepositions' },
               { to: '/pronominal-adverbs', label: 'Pronominal Adverbs' },
+              { to: '/hem-hen-hun', label: 'Hem, Hen & Hun' },
             ].map(({ to, label }) => (
               <NavLink
                 key={to}

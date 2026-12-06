@@ -28,17 +28,19 @@ src/
 │   │   ├── ProgressBar.tsx  # Filled bar with configurable color and optional % label
 │   │   └── Badge.tsx        # Pill badge in green/orange/blue/red/purple/yellow (muted palette)
 │   ├── layout/
-│   │   ├── Header.tsx       # Sticky top bar: "Idiomatrix" logo + 8 pill-button nav links (Dashboard/Flashcards/Articles/Synonyms/Antonyms/Verbs/Prepositions/Pronominal Adverbs), streak 🔥 and XP ⚡ on the right; nav scrolls horizontally with fade cues on mobile since 8 pills don't fit at ~390px
+│   │   ├── Header.tsx       # Sticky top bar: "Idiomatrix" logo + 9 pill-button nav links (Dashboard/Flashcards/Articles/Synonyms/Antonyms/Verbs/Prepositions/Pronominal Adverbs/Hem, Hen & Hun), streak 🔥 and XP ⚡ on the right; nav scrolls horizontally with fade cues on mobile since 9 pills don't fit at ~390px
 │   │   └── Layout.tsx       # Wraps all pages; Header + max-w-4xl centered main content
 │   ├── articles/
 │   │   └── ArticleQuiz.tsx  # Self-contained article quiz (10 questions, score, XP), all 4 languages, used by ArticlesPage
 │   ├── prepositions/
 │   │   └── PrepositionQuiz.tsx # Self-contained fill-in-the-blank quiz (10 questions, score, XP), all 4 languages, used by PrepositionsPage
-│   └── pronominal/
-│       └── PronominalAdverbExercise.tsx # 10-question session (score/progress/play again) drawn from the 50-sentence pool for one adverb+preposition combo (e.g. waar+over); each question has two single-answer blanks and a 4-language guide-sentence picker shown upfront as a hint; used by PronominalAdverbsPage
+│   ├── pronominal/
+│   │   └── PronominalAdverbExercise.tsx # 10-question session (score/progress/play again) drawn from the 50-sentence pool for one adverb+preposition combo (e.g. waar+over); each question has two single-answer blanks and a 4-language guide-sentence picker shown upfront as a hint; used by PronominalAdverbsPage
+│   └── grammar/
+│       └── HemHenHunQuiz.tsx # Self-contained 3-way (hem/hen/hun) fill-in-the-blank quiz (10 questions, score, XP, per-answer rule explanation) over a fixed 100-sentence pool; used by HemHenHunPage
 ├── pages/
 │   ├── HomePage.tsx         # Landing page: nothing but the "Choose your language" picker grid; picking a language navigates to /learn
-│   ├── LearnPage.tsx        # Per-language section menu (Flashcards, Articles, Synonyms, Antonyms, Verbs, Prepositions, + Pronominal Adverbs when Dutch is selected) shown after picking a language on the home page or Dashboard
+│   ├── LearnPage.tsx        # Per-language section menu (Flashcards, Articles, Synonyms, Antonyms, Verbs, Prepositions, + Pronominal Adverbs and Hem/Hen/Hun when Dutch is selected) shown after picking a language on the home page or Dashboard
 │   ├── DashboardPage.tsx    # Stats (streak, Total XP, Daily XP), daily goal progress, a "Continue Learning" language-picker grid (same 4 cards as Home) to jump back into /learn
 │   ├── FlashcardsPage.tsx   # 5 random flippable cards at a time; flipping = reviewed (green + XP); add-a-word via Wiktionary
 │   ├── ArticlesPage.tsx     # Article checker: type a noun (in any of the 4 languages) → see correct article, gender color-coded; "Look up" / article quiz mode toggle for all 4 languages
@@ -89,7 +91,7 @@ src/
 | Route | Page | Description |
 |-------|------|-------------|
 | `/` | HomePage | Just the language picker — picking a language navigates to `/learn` |
-| `/learn` | LearnPage | Per-language menu of 6 learning sections (Flashcards/Articles/Synonyms/Antonyms/Verbs/Prepositions), plus a 7th "Pronominal Adverbs" card when Dutch is selected (Dashboard excluded, it's in the header); navigating here always sets `selectedLanguage` first (from Home or Dashboard) |
+| `/learn` | LearnPage | Per-language menu of 6 learning sections (Flashcards/Articles/Synonyms/Antonyms/Verbs/Prepositions), plus "Pronominal Adverbs" and "Hem, Hen & Hun" cards when Dutch is selected (Dashboard excluded, it's in the header); navigating here always sets `selectedLanguage` first (from Home or Dashboard) |
 | `/dashboard` | DashboardPage | Streak, Total XP, Daily XP, daily goal, "Continue Learning" language picker (→ `/learn`) |
 | `/flashcards` | FlashcardsPage | 5-card grid pulled randomly from the combined dictionary pool |
 | `/articles` | ArticlesPage | Type a noun (in any of the 4 languages) to look up its correct article; gender color-coded |
@@ -98,6 +100,7 @@ src/
 | `/verbs` | VerbTensesPage | Browse 100 common verbs per language; expand a tense card or the "All Tenses" table; search bar resolves a verb typed in any of the 4 languages to its equivalent in the selected language |
 | `/prepositions` | PrepositionsPage | Fill-in-the-blank preposition quiz, 3 options per question |
 | `/pronominal-adverbs` | PronominalAdverbsPage | Dutch-only: pick a pronominal adverb (er/hier/daar/waar), then a preposition, then a 10-question session (from a 50-sentence pool) filling in the split `<adverb> ... <preposition>` construction; shows a "Dutch only" guard if reached while another language is selected |
+| `/hem-hen-hun` | HemHenHunPage | Dutch-only: a 3-rule reference card (hem/hen/hun) + a 10-question fill-in-the-blank quiz choosing among all 3 words, drawn from a fixed 100-sentence pool; same "Dutch only" guard pattern |
 
 Lessons and Quiz pages/routes/data existed in the original scaffold and were removed (unused placeholders) — see git history if that flow needs reviving.
 
@@ -141,7 +144,7 @@ Each language keeps its original hue family (nl=blue, es=orange, en=green, de=re
 
 ### Mobile Responsiveness
 - **Header** (`src/components/layout/Header.tsx`): logo and streak/XP are `shrink-0` (pinned); the 8-link nav is the only flexible piece, wrapped in a `relative min-w-0` container so it can shrink and scroll independently instead of forcing the whole page wider than the viewport
-- Nav scrolling uses `overflow-x-auto` with the scrollbar hidden (`[scrollbar-width:none] [&::-webkit-scrollbar]:hidden`); scroll-affordance fade gradients render on whichever edge(s) still have off-screen content, tracked via `scrollLeft`/`scrollWidth` on scroll and resize. 8 pill buttons + logo + streak/XP genuinely don't fit even on a ~1024px desktop viewport (let alone ~390px mobile), so this scroll-fade is load-bearing, not optional polish — verified by scrolling the nav fully and confirming a far-right link (e.g. Pronominal Adverbs) is still reachable and clickable
+- Nav scrolling uses `overflow-x-auto` with the scrollbar hidden (`[scrollbar-width:none] [&::-webkit-scrollbar]:hidden`); scroll-affordance fade gradients render on whichever edge(s) still have off-screen content, tracked via `scrollLeft`/`scrollWidth` on scroll and resize. 9 pill buttons + logo + streak/XP genuinely don't fit even on a ~1024px desktop viewport (let alone ~390px mobile), so this scroll-fade is load-bearing, not optional polish — verified by scrolling the nav fully and confirming a far-right link (e.g. Hem, Hen & Hun) is still reachable and clickable
 - `html, body { overflow-x: hidden }` in `src/index.css` remains as a general safety net against any element forcing page-wide horizontal scroll, independent of the header
 - Text sizes/padding/gaps in the header step up at the `sm:` breakpoint (e.g. `text-xs sm:text-sm`, `px-2 sm:px-4`) to stay usable on narrow phones
 - Grids that need to stack on narrow phones (e.g. the old home-page feature cards) use `grid-cols-1 sm:grid-cols-N` rather than a fixed column count — a real bug was hit here: a fixed `grid-cols-3` squeezed columns so narrow that wrapped text overflowed its card's colored background on a ~390px viewport
@@ -176,9 +179,9 @@ State is in-memory only (resets on refresh). Persistence (localStorage or backen
 ## Navigation & the Learn Menu
 
 - **Home (`/`)** shows only the "Choose your language" grid (4 cards from `LANGUAGES`). Clicking one calls `setSelectedLanguage(lang)` then navigates to `/learn`.
-- **Learn (`/learn`, `src/pages/LearnPage.tsx`)** shows the selected language's flag/name and a `SECTIONS` grid (defined inline in the file) linking to Flashcards, Articles, Synonyms, Antonyms, Verbs, and Prepositions — each card tinted with `selectedLanguage.color`. When `selectedLanguage.id === 'nl'`, a 7th card (`PRONOMINAL_SECTION`) for Pronominal Adverbs is appended. Dashboard is deliberately excluded from this list since it's reachable from the header on every page.
+- **Learn (`/learn`, `src/pages/LearnPage.tsx`)** shows the selected language's flag/name and a `SECTIONS` grid (defined inline in the file) linking to Flashcards, Articles, Synonyms, Antonyms, Verbs, and Prepositions — each card tinted with `selectedLanguage.color`. When `selectedLanguage.id === 'nl'`, two more cards are appended: `PRONOMINAL_SECTION` (Pronominal Adverbs) and `HEM_HEN_HUN_SECTION` (Hem, Hen & Hun). Dashboard is deliberately excluded from this list since it's reachable from the header on every page.
 - **Dashboard (`/dashboard`)** has its own "Continue Learning" grid — the same 4 language cards as Home — so a learner already on Dashboard can jump straight back into `/learn` for whichever language, without detouring through Home.
-- **Header** (`src/components/layout/Header.tsx`) shows all 8 routes as pill buttons (Dashboard/Flashcards/Articles/Synonyms/Antonyms/Verbs/Prepositions/Pronominal Adverbs) next to the "Idiomatrix" logo — this is the *current* state after an earlier simplification (down to just a Dashboard link) was reverted per explicit request; the header's nav is deliberately language-agnostic and always shows the same links regardless of `selectedLanguage`. Pronominal Adverbs **is** in the header despite being Dutch-only (per explicit request) — the page itself still guards on `selectedLanguage.id !== 'nl'` and shows a "Dutch only" card if a learner clicks in from a non-Dutch context, same as reaching it by direct URL. It also still appears in the Learn menu's conditional card when Dutch is selected — the header link is an addition, not a replacement.
+- **Header** (`src/components/layout/Header.tsx`) shows all 9 routes as pill buttons (Dashboard/Flashcards/Articles/Synonyms/Antonyms/Verbs/Prepositions/Pronominal Adverbs/Hem, Hen & Hun) next to the "Idiomatrix" logo — this is the *current* state after an earlier simplification (down to just a Dashboard link) was reverted per explicit request; the header's nav is deliberately language-agnostic and always shows the same links regardless of `selectedLanguage`. Both Dutch-only grammar features **are** in the header despite being Dutch-only (per explicit request) — each page still guards on `selectedLanguage.id !== 'nl'` and shows a "Dutch only" card if a learner clicks in from a non-Dutch context, same as reaching it by direct URL. They also still appear in the Learn menu's conditional cards when Dutch is selected — the header link is an addition, not a replacement.
 
 Both the Learn menu and the header have gone through multiple redesign iterations this project's history — if a screenshot or memory references a different header/home-page layout, trust the current code over that snapshot.
 
@@ -516,6 +519,40 @@ Even after the person-conjugation fix above, the guide still used one fixed word
 - Each blank shows **only its correct answer as a single button** (no multiple-choice distractors) — the adverb and preposition were already chosen via the two menus that led into the session, so re-quizzing that same choice with wrong-answer options would be redundant; clicking fills in and colors the blank green
 - **+5 XP** per sentence, awarded once both blanks in the current question are filled (tracked via a `bothAnswered` boolean transitioning false→true, guarding against double-award on re-render) — a full 10-sentence session is worth 50 XP
 - The guide-sentence panel renders **at the top of each question, before either blank is answered** — used as a hint while filling in the blanks, not a reveal-after-answering confirmation, and now correctly re-renders per question since the guide is generated per (adverb, person), not static per combo. A 4-flag picker lets the learner choose which of the 4 app languages the guide displays in — defaults to `selectedLanguage.id !== 'nl' ? selectedLanguage.id : 'en'` (in practice always `'en'`, since the page-level guard means `selectedLanguage` is always Dutch here), persists across the whole session (not reset per question), and is purely local component state — does not touch the global `selectedLanguage`/`setSelectedLanguage`
+
+---
+
+## Hem, Hen & Hun (`/hem-hen-hun`, Dutch only)
+
+**Files:** `src/pages/HemHenHunPage.tsx` + `src/components/grammar/HemHenHunQuiz.tsx`
+**Data:** `src/data/hemHenHun.ts` → `HEM_HEN_HUN_RULES` (3 reference-card entries) + `HEM_HEN_HUN_EXERCISES: HemHenHunExercise[]` (**100**, hand-authored in two batches — 34 hem / 33 hen / 33 hun)
+
+The second Dutch-specific grammar feature (alongside Pronominal Adverbs). Covers the classic three-way object-pronoun split that trips up even native speakers:
+- **hem** — singular ("him"), any grammatical role (direct object, indirect object, or after a preposition). No split to worry about.
+- **hen** — plural, when it's a **direct object**, or whenever it follows **any preposition** (aan, voor, met, op, ...) — including when that preposition marks what would otherwise be an indirect object ("Ik geef het cadeau aan hen").
+- **hun** — plural, **only** for an indirect object with **no preposition** ("Ik geef hun het cadeau"). This is the one exception; everywhere else plural is "hen".
+
+A verb's own separable prefix (e.g. "aanbieden" → "biedt ... aan") is **not** a preposition governing the pronoun, so it doesn't trigger "hen" — two entries ("Hij biedt hun een nieuwe baan aan.", "We bieden hun onze hulp aan.") exist specifically to test that trap, each with its own explanation string (`PLURAL_INDIRECT_SEPARABLE_EXPLANATION`) calling it out.
+
+### Content design — hand-authored, not generated
+Unlike Pronominal Adverbs (3,360 generated variants), this feature only has 3 fixed answer words and 4 grammatical categories to cover, so a generative engine would be overkill and riskier than just writing 100 example sentences carefully. Several `hen`-category entries are deliberate **minimal pairs** against a `hun`-category entry using the same verb, to make the core contrast concrete (not just abstract rule text):
+- "Ik geef **hun** het boek." (no preposition → hun) vs. "Ik geef het boek **aan hen**." (preposition → hen)
+- "Zij laat de foto's **aan hen** zien." vs. "Ze laat **hun** de nieuwe regels zien."
+
+Each exercise carries a `role: HemHenHunRole` (`'singular' | 'plural-direct' | 'plural-prep' | 'plural-indirect-no-prep'`) and an `explanation: string` — shown after answering, not just "correct/incorrect" — reusing one of 5 shared explanation constants per role (plus the 2 separable-verb-specific overrides above) rather than re-deriving the rule text from the role tag at render time, so the exact wording is visible and reviewable at the data-authoring call site.
+
+### Fixing "the sentence doesn't tell you whether it's singular or plural"
+The first draft's sentences were single standalone clauses like `"Ze heeft ___ uitgenodigd voor het feest."` — genuinely unsolvable on their own, since Dutch gives no clue there whether one person or several were invited; the only way to know was the English translation shown *after* answering, at which point the question was already a coin flip. Caught by the user trying the feature locally, not by review. Fixed by prefixing **every** sentence with a short lead-in clause whose own subject + verb number is the actual disambiguating clue (e.g. `"Haar collega is net verhuisd. Ze heeft hem uitgenodigd..."` vs. `"Haar collega's zijn net verhuisd. Ze heeft hen uitgenodigd..."`) — the lead-in's content is otherwise just plausible context, not a literal restatement of the blank's antecedent. `sentence`/`translation` are both two-sentence strings now; `split('___')` in the quiz component still works unchanged since each string still has exactly one blank marker.
+
+### Second batch — 55 more entries (45 → 100 total)
+Extended the same lead-in-clause pattern across a second batch of 19 hem / 18 hen / 18 hun entries. Where a verb naturally supported it, the batch adds a **third kind of minimal pair** alongside the existing hen-vs-hun one: the *same verb, same lead-in shape, singular vs. plural lead-in* — e.g. "Mijn broer twijfelt over zijn beslissing. Ik steun hem volledig." directly beside "Mijn broers twijfelen over hun beslissing. Ik steun hen volledig." — so the hem-vs-hen number distinction is drilled as directly as the hen-vs-hun preposition distinction, not just left implicit. One real bug surfaced while drafting this batch and was fixed before it ever reached the data file: a first draft of the "leg het ... uit" (explain) sentence placed the `hun` blank *before* the direct-object pronoun "het" ("Ik leg hun het uit"), which is backwards — Dutch requires the direct-object pronoun first when both objects are pronouns ("Ik leg het hun uit"), matching the order the original 45's "legt het hem uit" entry already used correctly.
+
+### UI behavior
+- Route guards on `selectedLanguage.id !== 'nl'`, same "Dutch only" Card pattern as Pronominal Adverbs
+- The page always shows a 3-card rule reference (`HEM_HEN_HUN_RULES`) above the quiz — word, one-line rule, fuller detail, an example pair, and its translation — so the lesson is visible before and during practice, not hidden behind a separate "learn" mode
+- `HemHenHunQuiz` mirrors `PrepositionQuiz`'s exact structure (10-question session via Fisher-Yates shuffle over the full 100-item pool, `ProgressBar`, score, end-screen with percentage `Badge` and "Play again") — but the 3 answer options are **always** the fixed `['hem', 'hen', 'hun']` set rather than per-exercise distractors, since the whole point is choosing among all 3 every time, not just the one relevant to that sentence
+- **+5 XP** per correct answer, same as the other quiz-style features
+- After answering, shows the English translation (to clarify who "them/him" refers to and the sentence's structure) **and** the rule explanation together, both needed to actually learn from a wrong answer rather than just see a red/green color
 
 ---
 

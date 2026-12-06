@@ -85,3 +85,14 @@ export type PronominalAdverbExercise = {
   blank2: { correct: string }; // the preposition — same
   guide: { en: string; es: string; de: string }; // guide sentence per non-Dutch language, shown upfront as a hint
 };
+
+export type HemHenHunRole = 'singular' | 'plural-direct' | 'plural-prep' | 'plural-indirect-no-prep';
+
+export type HemHenHunExercise = {
+  id: string;
+  sentence: string; // contains "___" marking the blank
+  correct: 'hem' | 'hen' | 'hun';
+  translation: string;
+  role: HemHenHunRole;
+  explanation: string; // shown after answering — why this is the correct pronoun
+};
