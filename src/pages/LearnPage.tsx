@@ -14,7 +14,7 @@ const SECTIONS = [
 const PRONOMINAL_SECTION = { to: '/pronominal-adverbs', emoji: '🔗', title: 'Pronominal Adverbs', desc: 'er/hier/daar/waar + preposition' };
 const HEM_HEN_HUN_SECTION = { to: '/hem-hen-hun', emoji: '👥', title: 'Hem, Hen & Hun', desc: 'Object pronouns: singular vs. plural' };
 
-const JE_JIJ_SECTION = { to: '/je-jij-jou-jouw', emoji: '🫵', title: 'Je, Jij, Jou & Jouw', desc: 'Stressed vs. unstressed "you"' };
+const JE_JIJ_SECTION = { to: '/je-jij-jou-jouw', emoji: '👉', title: 'Je, Jij, Jou & Jouw', desc: 'Stressed vs. unstressed "you"' };
 
 export function LearnPage() {
   const navigate = useNavigate();
