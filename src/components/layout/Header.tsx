@@ -44,6 +44,7 @@ export function Header() {
               { to: '/prepositions', label: 'Prepositions' },
               { to: '/pronominal-adverbs', label: 'Pronominal Adverbs' },
               { to: '/hem-hen-hun', label: 'Hem, Hen & Hun' },
+              { to: '/je-jij-jou-jouw', label: 'Je, Jij, Jou & Jouw' },
             ].map(({ to, label }) => (
               <NavLink
                 key={to}

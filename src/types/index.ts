@@ -86,6 +86,19 @@ export type PronominalAdverbExercise = {
   guide: { en: string; es: string; de: string }; // guide sentence per non-Dutch language, shown upfront as a hint
 };
 
+export type JeJijRole =
+  | 'unstressed-subject' | 'unstressed-object' | 'unstressed-possessive'
+  | 'stressed-subject' | 'stressed-object' | 'stressed-possessive';
+
+export type JeJijExercise = {
+  id: string;
+  sentence: string; // contains "___" marking the blank
+  correct: 'je' | 'jij' | 'jou' | 'jouw';
+  translation: string;
+  role: JeJijRole;
+  explanation: string;
+};
+
 export type HemHenHunRole = 'singular' | 'plural-direct' | 'plural-prep' | 'plural-indirect-no-prep';
 
 export type HemHenHunExercise = {

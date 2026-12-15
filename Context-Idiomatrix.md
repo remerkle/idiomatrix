@@ -28,7 +28,7 @@ src/
 │   │   ├── ProgressBar.tsx  # Filled bar with configurable color and optional % label
 │   │   └── Badge.tsx        # Pill badge in green/orange/blue/red/purple/yellow (muted palette)
 │   ├── layout/
-│   │   ├── Header.tsx       # Sticky top bar: "Idiomatrix" logo + 9 pill-button nav links (Dashboard/Flashcards/Articles/Synonyms/Antonyms/Verbs/Prepositions/Pronominal Adverbs/Hem, Hen & Hun), streak 🔥 and XP ⚡ on the right; nav scrolls horizontally with fade cues on mobile since 9 pills don't fit at ~390px
+│   │   ├── Header.tsx       # Sticky top bar: "Idiomatrix" logo + 10 pill-button nav links (Dashboard/Flashcards/Articles/Synonyms/Antonyms/Verbs/Prepositions/Pronominal Adverbs/Hem, Hen & Hun/Je, Jij, Jou & Jouw), streak 🔥 and XP ⚡ on the right; nav scrolls horizontally with fade cues on mobile since 10 pills don't fit at ~390px
 │   │   └── Layout.tsx       # Wraps all pages; Header + max-w-4xl centered main content
 │   ├── articles/
 │   │   └── ArticleQuiz.tsx  # Self-contained article quiz (10 questions, score, XP), all 4 languages, used by ArticlesPage
@@ -91,7 +91,7 @@ src/
 | Route | Page | Description |
 |-------|------|-------------|
 | `/` | HomePage | Just the language picker — picking a language navigates to `/learn` |
-| `/learn` | LearnPage | Per-language menu of 6 learning sections (Flashcards/Articles/Synonyms/Antonyms/Verbs/Prepositions), plus "Pronominal Adverbs" and "Hem, Hen & Hun" cards when Dutch is selected (Dashboard excluded, it's in the header); navigating here always sets `selectedLanguage` first (from Home or Dashboard) |
+| `/learn` | LearnPage | Per-language menu of 6 learning sections (Flashcards/Articles/Synonyms/Antonyms/Verbs/Prepositions), plus "Pronominal Adverbs" "Hem, Hen & Hun" and "Je, Jij, Jou & Jouw" cards when Dutch is selected (Dashboard excluded, it's in the header); navigating here always sets `selectedLanguage` first (from Home or Dashboard) |
 | `/dashboard` | DashboardPage | Streak, Total XP, Daily XP, daily goal, "Continue Learning" language picker (→ `/learn`) |
 | `/flashcards` | FlashcardsPage | 5-card grid pulled randomly from the combined dictionary pool |
 | `/articles` | ArticlesPage | Type a noun (in any of the 4 languages) to look up its correct article; gender color-coded |
@@ -101,6 +101,7 @@ src/
 | `/prepositions` | PrepositionsPage | Fill-in-the-blank preposition quiz, 3 options per question |
 | `/pronominal-adverbs` | PronominalAdverbsPage | Dutch-only: pick a pronominal adverb (er/hier/daar/waar), then a preposition, then a 10-question session (from a 50-sentence pool) filling in the split `<adverb> ... <preposition>` construction; shows a "Dutch only" guard if reached while another language is selected |
 | `/hem-hen-hun` | HemHenHunPage | Dutch-only: a 3-rule reference card (hem/hen/hun) + a 10-question fill-in-the-blank quiz choosing among all 3 words, drawn from a fixed 100-sentence pool; same "Dutch only" guard pattern |
+| `/je-jij-jou-jouw` | JeJijPage | Dutch-only: 4-rule reference card (je/jij/jou/jouw) + 10-question fill-in-the-blank quiz over an 80-sentence pool; same "Dutch only" guard pattern |
 
 Lessons and Quiz pages/routes/data existed in the original scaffold and were removed (unused placeholders) — see git history if that flow needs reviving.
 
@@ -144,7 +145,7 @@ Each language keeps its original hue family (nl=blue, es=orange, en=green, de=re
 
 ### Mobile Responsiveness
 - **Header** (`src/components/layout/Header.tsx`): logo and streak/XP are `shrink-0` (pinned); the 8-link nav is the only flexible piece, wrapped in a `relative min-w-0` container so it can shrink and scroll independently instead of forcing the whole page wider than the viewport
-- Nav scrolling uses `overflow-x-auto` with the scrollbar hidden (`[scrollbar-width:none] [&::-webkit-scrollbar]:hidden`); scroll-affordance fade gradients render on whichever edge(s) still have off-screen content, tracked via `scrollLeft`/`scrollWidth` on scroll and resize. 9 pill buttons + logo + streak/XP genuinely don't fit even on a ~1024px desktop viewport (let alone ~390px mobile), so this scroll-fade is load-bearing, not optional polish — verified by scrolling the nav fully and confirming a far-right link (e.g. Hem, Hen & Hun) is still reachable and clickable
+- Nav scrolling uses `overflow-x-auto` with the scrollbar hidden (`[scrollbar-width:none] [&::-webkit-scrollbar]:hidden`); scroll-affordance fade gradients render on whichever edge(s) still have off-screen content, tracked via `scrollLeft`/`scrollWidth` on scroll and resize. 10 pill buttons + logo + streak/XP genuinely don't fit even on a ~1024px desktop viewport (let alone ~390px mobile), so this scroll-fade is load-bearing, not optional polish — verified by scrolling the nav fully and confirming a far-right link (e.g. Je, Jij, Jou & Jouw) is still reachable and clickable
 - `html, body { overflow-x: hidden }` in `src/index.css` remains as a general safety net against any element forcing page-wide horizontal scroll, independent of the header
 - Text sizes/padding/gaps in the header step up at the `sm:` breakpoint (e.g. `text-xs sm:text-sm`, `px-2 sm:px-4`) to stay usable on narrow phones
 - Grids that need to stack on narrow phones (e.g. the old home-page feature cards) use `grid-cols-1 sm:grid-cols-N` rather than a fixed column count — a real bug was hit here: a fixed `grid-cols-3` squeezed columns so narrow that wrapped text overflowed its card's colored background on a ~390px viewport
@@ -179,9 +180,9 @@ State is in-memory only (resets on refresh). Persistence (localStorage or backen
 ## Navigation & the Learn Menu
 
 - **Home (`/`)** shows only the "Choose your language" grid (4 cards from `LANGUAGES`). Clicking one calls `setSelectedLanguage(lang)` then navigates to `/learn`.
-- **Learn (`/learn`, `src/pages/LearnPage.tsx`)** shows the selected language's flag/name and a `SECTIONS` grid (defined inline in the file) linking to Flashcards, Articles, Synonyms, Antonyms, Verbs, and Prepositions — each card tinted with `selectedLanguage.color`. When `selectedLanguage.id === 'nl'`, two more cards are appended: `PRONOMINAL_SECTION` (Pronominal Adverbs) and `HEM_HEN_HUN_SECTION` (Hem, Hen & Hun). Dashboard is deliberately excluded from this list since it's reachable from the header on every page.
+- **Learn (`/learn`, `src/pages/LearnPage.tsx`)** shows the selected language's flag/name and a `SECTIONS` grid (defined inline in the file) linking to Flashcards, Articles, Synonyms, Antonyms, Verbs, and Prepositions — each card tinted with `selectedLanguage.color`. When `selectedLanguage.id === 'nl'`, three more cards are appended: `PRONOMINAL_SECTION`, `HEM_HEN_HUN_SECTION` and `JE_JIJ_SECTION`. Dashboard is deliberately excluded from this list since it's reachable from the header on every page.
 - **Dashboard (`/dashboard`)** has its own "Continue Learning" grid — the same 4 language cards as Home — so a learner already on Dashboard can jump straight back into `/learn` for whichever language, without detouring through Home.
-- **Header** (`src/components/layout/Header.tsx`) shows all 9 routes as pill buttons (Dashboard/Flashcards/Articles/Synonyms/Antonyms/Verbs/Prepositions/Pronominal Adverbs/Hem, Hen & Hun) next to the "Idiomatrix" logo — this is the *current* state after an earlier simplification (down to just a Dashboard link) was reverted per explicit request; the header's nav is deliberately language-agnostic and always shows the same links regardless of `selectedLanguage`. Both Dutch-only grammar features **are** in the header despite being Dutch-only (per explicit request) — each page still guards on `selectedLanguage.id !== 'nl'` and shows a "Dutch only" card if a learner clicks in from a non-Dutch context, same as reaching it by direct URL. They also still appear in the Learn menu's conditional cards when Dutch is selected — the header link is an addition, not a replacement.
+- **Header** (`src/components/layout/Header.tsx`) shows all 10 routes as pill buttons (Dashboard/Flashcards/Articles/Synonyms/Antonyms/Verbs/Prepositions/Pronominal Adverbs/Hem, Hen & Hun/Je, Jij, Jou & Jouw) next to the "Idiomatrix" logo — this is the *current* state after an earlier simplification (down to just a Dashboard link) was reverted per explicit request; the header's nav is deliberately language-agnostic and always shows the same links regardless of `selectedLanguage`. Both Dutch-only grammar features **are** in the header despite being Dutch-only (per explicit request) — each page still guards on `selectedLanguage.id !== 'nl'` and shows a "Dutch only" card if a learner clicks in from a non-Dutch context, same as reaching it by direct URL. They also still appear in the Learn menu's conditional cards when Dutch is selected — the header link is an addition, not a replacement.
 
 Both the Learn menu and the header have gone through multiple redesign iterations this project's history — if a screenshot or memory references a different header/home-page layout, trust the current code over that snapshot.
 
@@ -553,6 +554,15 @@ Extended the same lead-in-clause pattern across a second batch of 19 hem / 18 he
 - `HemHenHunQuiz` mirrors `PrepositionQuiz`'s exact structure (10-question session via Fisher-Yates shuffle over the full 100-item pool, `ProgressBar`, score, end-screen with percentage `Badge` and "Play again") — but the 3 answer options are **always** the fixed `['hem', 'hen', 'hun']` set rather than per-exercise distractors, since the whole point is choosing among all 3 every time, not just the one relevant to that sentence
 - **+5 XP** per correct answer, same as the other quiz-style features
 - After answering, shows the English translation (to clarify who "them/him" refers to and the sentence's structure) **and** the rule explanation together, both needed to actually learn from a wrong answer rather than just see a red/green color
+
+---
+
+## Je, Jij, Jou & Jouw (`/je-jij-jou-jouw`, Dutch only)
+
+**Files:** `src/pages/JeJijPage.tsx` + `src/components/grammar/JeJijQuiz.tsx`
+**Data:** `src/data/jeJijJouJouw.ts` → `JE_JIJ_RULES` (4 cards) + `JE_JIJ_EXERCISES` (**80**, hand-authored, 20 each)
+
+Same operating logic as Hem, Hen & Hun (rule cards above a 10-question quiz, +5 XP per correct answer, explanation + translation after answering, Dutch-only guard, header + Learn-menu entries), but with **4 options** instead of 3 (2x2 grid on mobile). The rule: **je** is the unstressed default for subject, object and possessive; **jij** (subject), **jou** (object, also after a preposition) and **jouw** (possessive) are the stressed forms used only under contrast/emphasis. Because je/jij are both grammatical in many neutral sentences, every stressed answer sits in an explicit contrast clause ("Niet Piet, maar ___ ...") so the answer is determinable from the Dutch alone; je answers are neutral sentences with no contrast. Each exercise carries a `role` (6 values: stressed/unstressed x subject/object/possessive) and a shared explanation per role. The request said "jik"; interpreted as "jij".
 
 ---
 
